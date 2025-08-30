@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حوقلة - التسبيح والأدعية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Amiri', serif;
+            background-color: #f8f5f0;
+        }
+        
+        .islamic-pattern {
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path fill="%23d4a76a" fill-opacity="0.1" d="M50 0c13.8 0 25 11.2 25 25s-11.2 25-25 25-25-11.2-25-25S36.2 0 50 0zm0 10c-8.3 0-15 6.7-15 15s6.7 15 15 15 15-6.7 15-15-6.7-15-15-15z"/></svg>');
+            background-size: 100px;
+        }
+        
+        .tasbeeh-btn {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tasbeeh-btn:active {
+            transform: scale(0.95);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .dua-card {
+            transition: all 0.3s ease;
+        }
+        
+        .dua-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab-active {
+            position: relative;
+        }
+        
+        .tab-active::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50%;
+            height: 3px;
+            background-color: #d4a76a;
+            border-radius: 3px;
+        }
+        
+        /* Modal styles */
+        .modal {
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal-content {
+            transform: translateY(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .modal-hidden .modal-content {
+            transform: translateY(-20px);
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #d4a76a;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b38b4a;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="bg-green-800 text-white shadow-lg islamic-pattern">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex flex-col items-center">
+                <div class="flex items-center mb-4">
+                    <i class="fas fa-mosque text-3xl text-amber-200 mr-3"></i>
+                    <h1 class="text-3xl font-bold">حوقلة</h1>
+                </div>
+                <p class="text-amber-100 text-center">التسبيح والأدعية الإسلامية</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Tabs Navigation -->
+        <div class="flex justify-center mb-10">
+            <div class="bg-white rounded-full shadow-md p-1 inline-flex">
+                <button id="tasbeehTab" class="px-6 py-2 rounded-full font-medium text-lg tab-active">
+                    <i class="fas fa-hands-praying mr-2"></i>التسبيح
+                </button>
+                <button id="duaTab" class="px-6 py-2 rounded-full font-medium text-lg">
+                    <i class="fas fa-book-quran mr-2"></i>الأدعية
+                </button>
+            </div>
+        </div>
+
+        <!-- Tasbeeh Counter Section -->
+        <section id="tasbeehSection" class="">
+            <div class="max-w-md mx-auto bg-white rounded-xl shadow-lg overflow-hidden mb-10 islamic-pattern">
+                <div class="p-6">
+                    <div class="text-center mb-6">
+                        <h2 class="text-2xl font-bold text-green-800 mb-2">سبحان الله</h2>
+                        <p class="text-gray-600">اضغط على الزر لزيادة العدد</p>
+                    </div>
+                    
+                    <div class="flex justify-center mb-8">
+                        <button id="tasbeehBtn" class="tasbeeh-btn bg-amber-50 border-2 border-amber-200 rounded-full w-48 h-48 flex items-center justify-center shadow-inner hover:bg-amber-100 active:bg-amber-200 transition-colors">
+                            <span id="counter" class="text-6xl font-bold text-green-800">0</span>
+                        </button>
+                    </div>
+                    
+                    <div class="flex justify-between mt-8">
+                        <button id="resetBtn" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg">
+                            <i class="fas fa-redo mr-2"></i>إعادة
+                        </button>
+                        <button id="saveBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">
+                            <i class="fas fa-save mr-2"></i>حفظ
+                        </button>
+                    </div>
+                </div>
+            </div>
+                    
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                <div class="bg-white p-4 rounded-lg shadow text-center">
+                    <div class="text-green-700 text-xl mb-2"><i class="fas fa-calendar-day"></i></div>
+                    <h3 class="font-bold mb-1">اليوم</h3>
+                    <p id="dailyCount" class="text-2xl font-bold text-amber-600">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow text-center">
+                    <div class="text-green-700 text-xl mb-2"><i class="fas fa-calendar-week"></i></div>
+                    <h3 class="font-bold mb-1">الأسبوع</h3>
+                    <p id="weeklyCount" class="text-2xl font-bold text-amber-600">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow text-center">
+                    <div class="text-green-700 text-xl mb-2"><i class="fas fa-calendar-alt"></i></div>
+                    <h3 class="font-bold mb-1">الشهر</h3>
+                    <p id="monthlyCount" class="text-2xl font-bold text-amber-600">0</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow text-center">
+                    <div class="text-green-700 text-xl mb-2"><i class="fas fa-infinity"></i></div>
+                    <h3 class="font-bold mb-1">المجموع</h3>
+                    <p id="totalCount" class="text-2xl font-bold text-amber-600">0</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Duas Section -->
+        <section id="duaSection" class="hidden">
+            <div class="mb-8 text-center">
+                <h2 class="text-2xl font-bold text-green-800 mb-2">أدعية مختارة</h2>
+                <p class="text-gray-600">أدعية من القرآن والسنة</p>
+            </div>
+            
+            <!-- Add Dua Button -->
+            <div class="flex justify-end mb-6">
+                <button id="addDuaBtn" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center">
+                    <i class="fas fa-plus mr-2"></i>إضافة دعاء
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="duasContainer">
+                <!-- Dua 1 -->
+                <div class="dua-card bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg">
+                    <div class="p-6">
+                        <div class="text-green-700 text-2xl mb-4"><i class="fas fa-pray"></i></div>
+                        <h3 class="font-bold text-xl mb-3">دعاء الصباح</h3>
+                        <p class="text-gray-700 mb-4 leading-relaxed">أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-amber-600"><i class="fas fa-book mr-1"></i> صحيح مسلم</span>
+                            <div>
+                                <button class="text-green-600 hover:text-green-800 mr-2"><i class="fas fa-share-alt"></i></button>
+                                <button class="text-red-500 hover:text-red-700 hidden"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dua 2 -->
+                <div class="dua-card bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg">
+                    <div class="p-6">
+                        <div class="text-green-700 text-2xl mb-4"><i class="fas fa-pray"></i></div>
+                        <h3 class="font-bold text-xl mb-3">دعاء المساء</h3>
+                        <p class="text-gray-700 mb-4 leading-relaxed">أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لاَ إِلَهَ إِلاَّ اللَّهُ وَحْدَهُ لاَ شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-amber-600"><i class="fas fa-book mr-1"></i> صحيح مسلم</span>
+                            <div>
+                                <button class="text-green-600 hover:text-green-800 mr-2"><i class="fas fa-share-alt"></i></button>
+                                <button class="text-red-500 hover:text-red-700 hidden"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dua 3 -->
+                <div class="dua-card bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg">
+                    <div class="p-6">
+                        <div class="text-green-700 text-2xl mb-4"><i class="fas fa-pray"></i></div>
+                        <h3 class="font-bold text-xl mb-3">دعاء الرزق</h3>
+                        <p class="text-gray-700 mb-4 leading-relaxed">اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-amber-600"><i class="fas fa-book mr-1"></i> سنن ابن ماجه</span>
+                            <div>
+                                <button class="text-green-600 hover:text-green-800 mr-2"><i class="fas fa-share-alt"></i></button>
+                                <button class="text-red-500 hover:text-red-700 hidden"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dua 4 -->
+                <div class="dua-card bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg">
+                    <div class="p-6">
+                        <div class="text-green-700 text-2xl mb-4"><i class="fas fa-pray"></i></div>
+                        <h3 class="font-bold text-xl mb-3">دعاء الهم والحزن</h3>
+                        <p class="text-gray-700 mb-4 leading-relaxed">اللَّهُمَّ إِنِّي عَبْدُكَ، ابْنُ عَبْدِكَ، ابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ، أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ سَمَّيْتَ بِهِ نَفْسَكَ، أَوْ أَنْزَلْتَهُ فِي كِتَابِكَ، أَوْ عَلَّمْتَهُ أَحَدًا مِنْ خَلْقِكَ، أَوِ اسْتَأْثَرْتَ بِهِ فِي عِلْمِ الْغَيْبِ عِنْدَكَ، أَنْ تَجْعَلَ الْقُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجِلَاءَ حُزْنِي، وَذَهَابَ هَمِّي.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-amber-600"><i class="fas fa-book mr-1"></i> مسند أحمد</span>
+                            <div>
+                                <button class="text-green-600 hover:text-green-800 mr-2"><i class="fas fa-share-alt"></i></button>
+                                <button class="text-red-500 hover:text-red-700 hidden"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dua 5 -->
+                <div class="dua-card bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg">
+                    <div class="p-6">
+                        <div class="text-green-700 text-2xl mb-4"><i class="fas fa-pray"></i></div>
+                        <h3 class="font-bold text-xl mb-3">دعاء دخول المسجد</h3>
+                        <p class="text-gray-700 mb-4 leading-relaxed">اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-amber-600"><i class="fas fa-book mr-1"></i> صحيح مسلم</span>
+                            <div>
+                                <button class="text-green-600 hover:text-green-800 mr-2"><i class="fas fa-share-alt"></i></button>
+                                <button class="text-red-500 hover:text-red-700 hidden"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dua 6 -->
+                <div class="dua-card bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg">
+                    <div class="p-6">
+                        <div class="text-green-700 text-2xl mb-4"><i class="fas fa-pray"></i></div>
+                        <h3 class="font-bold text-xl mb-3">دعاء الخروج من المسجد</h3>
+                        <p class="text-gray-700 mb-4 leading-relaxed">اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ.</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-amber-600"><i class="fas fa-book mr-1"></i> صحيح مسلم</span>
+                            <div>
+                                <button class="text-green-600 hover:text-green-800 mr-2"><i class="fas fa-share-alt"></i></button>
+                                <button class="text-red-500 hover:text-red-700 hidden"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Add Dua Modal -->
+    <div id="addDuaModal" class="modal modal-hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div class="modal-content bg-white rounded-xl shadow-xl w-full max-w-md">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-green-800">إضافة دعاء جديد</h3>
+                    <button id="closeModalBtn" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                
+                <form id="duaForm" class="space-y-4">
+                    <div>
+                        <label for="duaTitle" class="block text-gray-700 mb-1">عنوان الدعاء</label>
+                        <input type="text" id="duaTitle" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" required>
+                    </div>
+                    
+                    <div>
+                        <label for="duaText" class="block text-gray-700 mb-1">نص الدعاء</label>
+                        <textarea id="duaText" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" required></textarea>
+                    </div>
+                    
+                    <div>
+                        <label for="duaSource" class="block text-gray-700 mb-1">المصدر (اختياري)</label>
+                        <input type="text" id="duaSource" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    </div>
+                    
+                    <div class="flex justify-end space-x-3 pt-4">
+                        <button type="button" id="cancelDuaBtn" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100">إلغاء</button>
+                        <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">حفظ الدعاء</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    
+
+    <script>
+        // DOM Elements
+        const tasbeehTab = document.getElementById('tasbeehTab');
+        const duaTab = document.getElementById('duaTab');
+        const tasbeehSection = document.getElementById('tasbeehSection');
+        const duaSection = document.getElementById('duaSection');
+        const tasbeehBtn = document.getElementById('tasbeehBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const saveBtn = document.getElementById('saveBtn');
+        const counter = document.getElementById('counter');
+        const dailyCount = document.getElementById('dailyCount');
+        const weeklyCount = document.getElementById('weeklyCount');
+        const monthlyCount = document.getElementById('monthlyCount');
+        const totalCount = document.getElementById('totalCount');
+        const addDuaBtn = document.getElementById('addDuaBtn');
+        const addDuaModal = document.getElementById('addDuaModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const cancelDuaBtn = document.getElementById('cancelDuaBtn');
+        const duaForm = document.getElementById('duaForm');
+        const duasContainer = document.getElementById('duasContainer');
+        
+        // Initialize counts from localStorage or set to 0
+        let counts = {
+            current: 0,
+            daily: localStorage.getItem('dailyCount') ? parseInt(localStorage.getItem('dailyCount')) : 0,
+            weekly: localStorage.getItem('weeklyCount') ? parseInt(localStorage.getItem('weeklyCount')) : 0,
+            monthly: localStorage.getItem('monthlyCount') ? parseInt(localStorage.getItem('monthlyCount')) : 0,
+            total: localStorage.getItem('totalCount') ? parseInt(localStorage.getItem('totalCount')) : 0,
+            lastSavedDate: localStorage.getItem('lastSavedDate') || ''
+        };
+        
+        // Load custom duas from localStorage
+        let customDuas = JSON.parse(localStorage.getItem('customDuas')) || [];
+        
+        // Check if it's a new day
+        function checkNewDay() {
+            const today = new Date().toDateString();
+            if (today !== counts.lastSavedDate) {
+                counts.daily = 0;
+                counts.lastSavedDate = today;
+                localStorage.setItem('lastSavedDate', today);
+            }
+        }
+        
+        // Update all counters display
+        function updateCounters() {
+            counter.textContent = counts.current;
+            dailyCount.textContent = counts.daily;
+            weeklyCount.textContent = counts.weekly;
+            monthlyCount.textContent = counts.monthly;
+            totalCount.textContent = counts.total;
+        }
+        
+        // Render custom duas
+        function renderCustomDuas() {
+            // Clear existing custom duas (we'll keep the predefined ones)
+            document.querySelectorAll('.custom-dua').forEach(el => el.remove());
+            
+            // Add custom duas
+            customDuas.forEach((dua, index) => {
+                const duaCard = document.createElement('div');
+                duaCard.className = 'dua-card bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg custom-dua';
+                duaCard.innerHTML = `
+                    <div class="p-6">
+                        <div class="flex justify-between items-start">
+                            <div class="text-green-700 text-2xl mb-4"><i class="fas fa-pray"></i></div>
+                            <button class="delete-dua-btn text-red-500 hover:text-red-700" data-index="${index}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <h3 class="font-bold text-xl mb-3">${dua.title}</h3>
+                        <p class="text-gray-700 mb-4 leading-relaxed">${dua.text}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-amber-600">${dua.source ? `<i class="fas fa-book mr-1"></i> ${dua.source}` : 'دعاء مخصص'}</span>
+                            <button class="share-dua-btn text-green-600 hover:text-green-800">
+                                <i class="fas fa-share-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                duasContainer.prepend(duaCard);
+            });
+            
+            // Add event listeners to delete buttons
+            document.querySelectorAll('.delete-dua-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    deleteDua(index);
+                });
+            });
+        }
+        
+        // Add new dua
+        function addDua(title, text, source) {
+            const newDua = {
+                title,
+                text,
+                source: source || ''
+            };
+            customDuas.unshift(newDua);
+            localStorage.setItem('customDuas', JSON.stringify(customDuas));
+            renderCustomDuas();
+        }
+        
+        // Delete dua
+        function deleteDua(index) {
+            if (confirm('هل أنت متأكد من حذف هذا الدعاء؟')) {
+                customDuas.splice(index, 1);
+                localStorage.setItem('customDuas', JSON.stringify(customDuas));
+                renderCustomDuas();
+            }
+        }
+        
+        // Initialize
+        checkNewDay();
+        updateCounters();
+        renderCustomDuas();
+        
+        // Tab switching
+        tasbeehTab.addEventListener('click', () => {
+            tasbeehSection.classList.remove('hidden');
+            duaSection.classList.add('hidden');
+            tasbeehTab.classList.add('tab-active');
+            duaTab.classList.remove('tab-active');
+        });
+        
+        duaTab.addEventListener('click', () => {
+            duaSection.classList.remove('hidden');
+            tasbeehSection.classList.add('hidden');
+            duaTab.classList.add('tab-active');
+            tasbeehTab.classList.remove('tab-active');
+        });
+        
+        // Tasbeeh button click
+        tasbeehBtn.addEventListener('click', () => {
+            counts.current++;
+            counter.textContent = counts.current;
+            
+            // Animation
+            tasbeehBtn.classList.add('bg-green-800');
+            setTimeout(() => {
+                tasbeehBtn.classList.remove('bg-green-800');
+            }, 100);
+        });
+        
+        // Reset button
+        resetBtn.addEventListener('click', () => {
+            counts.current = 0;
+            counter.textContent = counts.current;
+        });
+        
+        // Save button
+        saveBtn.addEventListener('click', () => {
+            counts.daily += counts.current;
+            counts.weekly += counts.current;
+            counts.monthly += counts.current;
+            counts.total += counts.current;
+            counts.current = 0;
+            
+            // Save to localStorage
+            localStorage.setItem('dailyCount', counts.daily);
+            localStorage.setItem('weeklyCount', counts.weekly);
+            localStorage.setItem('monthlyCount', counts.monthly);
+            localStorage.setItem('totalCount', counts.total);
+            
+            updateCounters();
+            
+            // Show success message
+            alert('تم حفظ التسبيحات بنجاح!');
+        });
+        
+        // Change dhikr text periodically
+        const dhikrTexts = [
+            "سبحان الله",
+            "الحمد لله",
+            "الله أكبر",
+            "لا إله إلا الله",
+            "أستغفر الله"
+        ];
+        
+        let currentDhikrIndex = 0;
+        const dhikrElement = document.querySelector('#tasbeehSection h2');
+        
+        setInterval(() => {
+            currentDhikrIndex = (currentDhikrIndex + 1) % dhikrTexts.length;
+            dhikrElement.textContent = dhikrTexts[currentDhikrIndex];
+        }, 10000);
+        
+        // Modal functionality
+        addDuaBtn.addEventListener('click', () => {
+            addDuaModal.classList.remove('modal-hidden');
+        });
+        
+        closeModalBtn.addEventListener('click', () => {
+            addDuaModal.classList.add('modal-hidden');
+        });
+        
+        cancelDuaBtn.addEventListener('click', () => {
+            addDuaModal.classList.add('modal-hidden');
+        });
+        
+        // Close modal when clicking outside
+        addDuaModal.addEventListener('click', (e) => {
+            if (e.target === addDuaModal) {
+                addDuaModal.classList.add('modal-hidden');
+            }
+        });
+        
+        // Form submission
+        duaForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('duaTitle').value;
+            const text = document.getElementById('duaText').value;
+            const source = document.getElementById('duaSource').value;
+            
+            addDua(title, text, source);
+            
+            // Reset form and close modal
+            duaForm.reset();
+            addDuaModal.classList.add('modal-hidden');
+        });
+        
+        // Show delete buttons for custom duas when hovering
+        duasContainer.addEventListener('mouseover', (e) => {
+            if (e.target.closest('.custom-dua')) {
+                const deleteBtn = e.target.closest('.custom-dua').querySelector('.delete-dua-btn');
+                if (deleteBtn) {
+                    deleteBtn.style.display = 'block';
+                }
+            }
+        });
+        
+        duasContainer.addEventListener('mouseout', (e) => {
+            if (e.target.closest('.custom-dua')) {
+                const deleteBtn = e.target.closest('.custom-dua').querySelector('.delete-dua-btn');
+                if (deleteBtn) {
+                    deleteBtn.style.display = 'none';
+                }
+            }
+        });
+    </script>
+</body>
+</html>
